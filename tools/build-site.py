@@ -179,7 +179,7 @@ def script_section(script: Script) -> str:
         f"      <h2>{name} <small>v{html.escape(script.version)}</small></h2>\n"
         f"      <p>{html.escape(script.summary)}</p>\n"
         f'      <p><a class="download" href="{archive_name}">{archive_name} をダウンロード</a></p>\n'
-        "      <ul>\n"
+        '      <ul class="note">\n'
         f"{usage_items}\n"
         "      </ul>\n"
         "    </div>\n"
@@ -216,12 +216,14 @@ def index_html(scripts: list[Script]) -> str:
     small {{ font-weight: normal; opacity: 0.7; }}
     code {{ background: #8882; padding: 0 0.25rem; border-radius: 0.25rem; }}
     a.download {{ font-weight: bold; }}
+    /* 補足の文（使い方・ニコニ・コモンズの案内）は、小さく薄くして主張を控えめにする。 */
+    .note {{ font-size: 0.9rem; opacity: 0.75; }}
   </style>
 </head>
 <body>
   <h1>🐚 Avicula</h1>
   <p>AviUtl2 の小さなスクリプト集です。</p>
-  <p>ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
+  <p class="note">ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
      動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。</p>
 
   <h2>入れ方</h2>
