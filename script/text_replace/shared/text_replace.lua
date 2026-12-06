@@ -15,8 +15,13 @@
 -- テキスト置き換えかどうかは、隠した項目「種類」で見分ける（利用者がファイル名を変えても動く）。
 -- 入れ子テキストのフィルタも同じ「種類」なので、2種類を混ぜて付けても、先頭の1つがまとめて描く。
 --
--- 入れ子テキストは、置き換えた画像の左上を原点として、その上に重ねて描く（行の幅には数えない）。
--- 「配置位置」は、入れ子テキストのどの点を「原点＋(X, Y)」に合わせるかを決める。
+-- 入れ子テキストは、置き換えた画像の上に重ねて描く（行の幅には数えない）。
+-- 「配置位置」は、画像と入れ子テキストの両方でそろえる点を決める（左寄せ[上]なら左上、中央揃え[中]なら中心、
+-- 右寄せ[下]なら右下）。入れ子テキストのその点を、画像のその点から (X, Y) ずらした所に合わせる。
+-- 入れ子テキストのサイズと X・Y は、画像の元の画素を単位とする。画像を描く倍率と入れ子の拡大率を掛けるので、
+-- 本文のサイズや拡大率を変えても、画像と入れ子テキストの位置関係は崩れない。
+--
+-- 置き換えた画像の前後にも、本文の「字間」を空ける（文字と文字の間と同じ扱い）。
 --
 -- 本文の中で、2つの置き換え文字列が同じ文字を取り合ったら、案内を出して描き直さない（優先の規則は作らない）。
 -- 案内は、選択中だけ描く。それ以外のときは、元の絵のまま何もしない。
@@ -279,8 +284,8 @@ local function measure_image(replacement, font_size)
 	return { width = obj.w * zoom, height = obj.h * zoom, zoom = zoom }
 end
 
--- 入れ子テキストの大きさを測る。拡大率を掛けた大きさにする。
-local function measure_nested(nested)
+-- 入れ子テキストの大きさを測る。scale（画像を描く倍率 × 入れ子の拡大率）を掛けた大きさにする。
+local function measure_nested(nested, scale)
 	local line_height, line_pitch = measure_line_metrics(nested.font)
 	local line_widths = {}
 	local width = 0
@@ -290,26 +295,43 @@ local function measure_nested(nested)
 			set_font(nested.font)
 			line_width = obj.load("text.layout", line)
 		end
-		line_widths[line_index] = line_width * nested.zoom
+		line_widths[line_index] = line_width * scale
 		width = math.max(width, line_widths[line_index])
 	end
 	return {
 		width = width,
-		height = (line_height + line_pitch * (#nested.lines - 1)) * nested.zoom,
+		height = (line_height + line_pitch * (#nested.lines - 1)) * scale,
 		line_widths = line_widths,
-		line_height = line_height * nested.zoom,
-		line_pitch = line_pitch * nested.zoom,
+		line_height = line_height * scale,
+		line_pitch = line_pitch * scale,
+		scale = scale,
 	}
 end
 
+-- 文字と文字の間に空く「字間」の量を、文字を描いたときの幅から測る（字間の単位を推測しないため）。
+local function measure_char_gap(font)
+	set_font(font)
+	local one_width = obj.load("text.layout", "あ")
+	local two_width = obj.load("text.layout", "ああ")
+	return two_width - one_width * 2
+end
+
 -- 行ごとに、部品の大きさと行の幅を測る。
--- 戻り値: { parts = 部品（width・height を足したもの）, width = 行の幅 } の配列。画像が読めないときは nil と、その画像。
+-- 戻り値: { parts = 部品（width・height・gap_before を足したもの）, width = 行の幅 } の配列。
+-- 画像が読めないときは nil と、その画像。
+-- gap_before は、前の部品との間に空ける字間（行の先頭の部品は 0）。
 local function measure_lines(lines_parts, font)
+	local char_gap = measure_char_gap(font)
 	local image_sizes = {}
 	local measured_lines = {}
 	for _, parts in ipairs(lines_parts) do
 		local line_width = 0
-		for _, part in ipairs(parts) do
+		for part_index, part in ipairs(parts) do
+			if part_index == 1 then
+				part.gap_before = 0
+			else
+				part.gap_before = char_gap
+			end
 			if part.kind == "text" then
 				set_font(font)
 				part.width, part.height = obj.load("text.layout", part.text)
@@ -326,12 +348,13 @@ local function measure_lines(lines_parts, font)
 				part.size = image_sizes[key]
 				part.width = part.size.width
 				part.height = part.size.height
-				-- 入れ子テキストは、置き換えごとに1回だけ測る（同じ置き換えが何回出てきても同じ大きさ）。
+				-- 入れ子テキストは、置き換えごとに1回だけ測る（同じ置き換えは、何回出てきても同じ画像・同じ倍率）。
 				if replacement.nested ~= nil and replacement.nested_size == nil then
-					replacement.nested_size = measure_nested(replacement.nested)
+					local scale = part.size.zoom * replacement.nested.zoom
+					replacement.nested_size = measure_nested(replacement.nested, scale)
 				end
 			end
-			line_width = line_width + part.width
+			line_width = line_width + part.gap_before + part.width
 		end
 		measured_lines[#measured_lines + 1] = { parts = parts, width = line_width }
 	end
@@ -348,11 +371,13 @@ local function anchor_offset(direction, size)
 	return size / 2
 end
 
--- 入れ子テキストの箱の位置を決める。原点は置き換えた画像の左上。
+-- 入れ子テキストの箱の位置を決める。
+-- 画像の、配置位置の点（左上・中心・右下など）から (X, Y) ずらした所が、入れ子テキストの同じ点になる。
+-- X・Y は画像の元の画素が単位なので、入れ子テキストと同じ倍率（size.scale）を掛ける。
 -- 戻り値: { left, top, nested, size }（座標は draw_lines の中の座標）
-local function place_nested(image_left, image_top, nested, size)
-	local anchor_x = image_left + nested.x
-	local anchor_y = image_top + nested.y
+local function place_nested(image_left, image_top, image_width, image_height, nested, size)
+	local anchor_x = image_left + anchor_offset(nested.alignment.horizontal, image_width) + nested.x * size.scale
+	local anchor_y = image_top + anchor_offset(nested.alignment.vertical, image_height) + nested.y * size.scale
 	return {
 		left = anchor_x - anchor_offset(nested.alignment.horizontal, size.width),
 		top = anchor_y - anchor_offset(nested.alignment.vertical, size.height),
@@ -374,7 +399,7 @@ local function draw_nested(box, offset_x, offset_y)
 			local center_y = box.top + (line_index - 1) * size.line_pitch + size.line_height / 2
 			set_font(nested.font)
 			obj.load("text", line)
-			obj.draw(offset_x + center_x, offset_y + center_y, 0, nested.zoom)
+			obj.draw(offset_x + center_x, offset_y + center_y, 0, size.scale)
 		end
 	end
 end
@@ -410,6 +435,7 @@ local function draw_lines(measured_lines, font, alignment)
 		end
 		local x = left
 		for _, part in ipairs(line.parts) do
+			x = x + part.gap_before
 			part.left = x
 			part.center_y = line_center_y(line_index)
 			x = x + part.width
@@ -428,7 +454,14 @@ local function draw_lines(measured_lines, font, alignment)
 			content_top = math.min(content_top, part_top)
 			content_bottom = math.max(content_bottom, part_top + part.height)
 			if part.kind == "image" and part.replacement.nested ~= nil then
-				local box = place_nested(part.left, part_top, part.replacement.nested, part.replacement.nested_size)
+				local box = place_nested(
+					part.left,
+					part_top,
+					part.width,
+					part.height,
+					part.replacement.nested,
+					part.replacement.nested_size
+				)
 				nested_boxes[#nested_boxes + 1] = box
 				content_left = math.min(content_left, box.left)
 				content_right = math.max(content_right, box.left + box.size.width)
