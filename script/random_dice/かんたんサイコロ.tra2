@@ -1,5 +1,5 @@
---param:最小,1
---param:最大,6
+--param:最小,0
+--param:最大,5
 --param:間隔,3
 --param:乱数の種,0
 
