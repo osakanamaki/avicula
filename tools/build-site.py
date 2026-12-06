@@ -223,8 +223,8 @@ def index_html(scripts: list[Script]) -> str:
 <body>
   <h1>🐚 Avicula</h1>
   <p>AviUtl2 の小さなスクリプト集です。</p>
-  <p class="note">ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
-     動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。</p>
+  <p class="note">ニコニコ動画投稿時は、作品ID: <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a>
+    を親作品登録していただけるとうれしいです（必須ではありません）。</p>
 
   <h2>入れ方</h2>
   <ol>
