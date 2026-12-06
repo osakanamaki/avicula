@@ -28,6 +28,25 @@ AviUtl2 のスクリプトはビルド不要です。所定のフォルダに置
 4. `tests/test_<識別子>.py` にテストを書く。
 5. README の「スクリプト」の表に足す。
 
+複数のスクリプトで処理を共有するときは、`script/<識別子>/shared/` に `.lua` を置き、
+各スクリプトの本文に写します（`shared/` は配布物に入りません）。
+
+1. スクリプトの、項目の定義と説明の下に、次の印の行を置く。
+
+   ```lua
+   -- ▼ここから下は tools/embed-shared.py が shared/<ファイル名>.lua から写す。手で書き換えない。
+   ```
+
+2. `.lua` を書き換えたら、写し直す。
+
+   ```powershell
+   uv run task embed
+   ```
+
+写し忘れは、`task check` と `task test` が見つけます。
+`require` で読む形にしないのは、Script フォルダのパスに Shift_JIS で書けない文字があると、
+AviUtl2 の Lua がモジュールを見つけられないためです。
+
 配布物は `<識別子>-v<版>.au2pkg.zip` になり、AviUtl2 の `Script\Aviculaスクリプト群\` に入ります。
 版を上げるときは `package.toml` の `version` だけを書き換えます。
 
