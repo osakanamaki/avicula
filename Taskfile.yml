@@ -6,6 +6,12 @@ tasks:
     cmds:
       - uv run ruff format --check
       - uv run ruff check
+      - uv run python tools/embed-shared.py --check
+
+  embed:
+    desc: 共有する処理（script/<識別子>/shared/）を、各スクリプトに写す
+    cmds:
+      - uv run python tools/embed-shared.py
 
   test:
     desc: AviUtl2 を起動してスクリプトを検証する

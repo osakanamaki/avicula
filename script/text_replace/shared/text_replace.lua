@@ -1,11 +1,11 @@
 -- テキスト置き換えの共通の処理
 --
--- 「テキスト置き換え.anm2」と「テキスト置き換え（入れ子テキスト）.anm2」が require で読み、run(obj) を呼ぶ。
--- 2つのフィルタで同じ処理を別々に持つと、片方だけ直す事故が起きるので、1か所にまとめる。
+-- 「テキスト置き換え.anm2」と「テキスト置き換え（入れ子テキスト）.anm2」の本文。
+-- 2つのフィルタで同じ処理を別々に書くと、片方だけ直す事故が起きるので、ここに1つだけ書く。
+-- tools/embed-shared.py が、各 .anm2 の印の行より下に、このファイルをそのまま写す。
 --
--- require は、動いているスクリプトのフォルダの .lua を読む（AviUtl2 が package.path をそのフォルダにする。実機で確認）。
--- 読んだモジュールは、AviUtl2 を閉じるまで package.loaded に残り、ほかのスクリプトとも共有される。
--- そのため、モジュール名は avicula 専用の名前にする。
+-- require で読む形にはしない。AviUtl2 の Lua は package.path を Shift_JIS で持つので、
+-- Script フォルダのパスに Shift_JIS で書けない文字があると、モジュールが見つからないため。
 --
 -- テキストオブジェクトに付けるフィルタ効果。本文の中の「置き換える文字列」を「画像」に置き換えて、描き直す。
 --
@@ -23,11 +23,6 @@
 --
 -- 対応しないもの：本文と入れ子テキストの中のスクリプト（<?…?>）と制御文字、文字毎に個別オブジェクト、
 -- 表示速度、縦書き。
-
-local text_replace = {}
-
--- run() で受け取った obj。ほかのスクリプトの obj と取り違えないよう、呼ばれるたびに入れ替える。
-local obj = nil
 
 local REPLACE_KIND = "テキスト置き換え"
 local REPLACE_KIND_ITEM = "種類"
@@ -589,11 +584,4 @@ local function replace_text()
 	draw_lines(measured_lines, font, alignment)
 end
 
--- フィルタ効果から呼ぶ。script_obj は、呼んだスクリプトの obj。
-function text_replace.run(script_obj)
-	obj = script_obj
-	replace_text()
-	obj = nil
-end
-
-return text_replace
+replace_text()
