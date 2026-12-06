@@ -24,6 +24,7 @@ FONT_SIZE = 40
 RED = (255, 0, 0)
 BLUE = (0, 0, 255)
 GREEN = (0, 255, 0)
+WHITE = (255, 255, 255)
 
 
 @pytest.fixture(scope="module")
@@ -46,10 +47,16 @@ def images(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     return paths
 
 
-def text(body: str, *, align: str = "左寄せ[上]") -> Effect:
+def text(body: str, *, align: str = "左寄せ[上]", size: int = FONT_SIZE, spacing: int = 0) -> Effect:
     """テキスト。.aup2 では、本文の改行を「\\n」の2文字で書く。"""
     return Effect(
-        "テキスト", {"テキスト": body.replace("\n", "\\n"), "サイズ": f"{FONT_SIZE}.00", "文字揃え": align}
+        "テキスト",
+        {
+            "テキスト": body.replace("\n", "\\n"),
+            "サイズ": f"{size}.00",
+            "字間": f"{spacing}.00",
+            "文字揃え": align,
+        },
     )
 
 
@@ -114,6 +121,16 @@ def color_box(image: Image.Image, color: tuple[int, int, int]) -> tuple[int, int
 def color_rows(image: Image.Image, color: tuple[int, int, int], x: int) -> list[int]:
     """列 x で、その色の画素がある行。"""
     return [y for y in range(image.height) if is_color(image.getpixel((x, y)), color)]
+
+
+def is_near(actual: tuple[int, ...], expected: tuple[int, ...], tolerance: int = 1) -> bool:
+    """数の組が、どれも tolerance 以内の差で一致するか。"""
+    if len(actual) != len(expected):
+        return False
+    return all(
+        abs(actual_value - expected_value) <= tolerance
+        for actual_value, expected_value in zip(actual, expected, strict=True)
+    )
 
 
 def same_image(a: Image.Image, b: Image.Image) -> bool:
@@ -367,59 +384,126 @@ def test_nested_empty(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
 
 
 def test_nested_position(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
-    """入れ子テキストは、画像の左上を原点に、配置位置の点を「原点＋(X, Y)」に合わせて描く。
+    """入れ子テキストは、画像と入れ子テキストの「配置位置の点」どうしを合わせ、(X, Y) ずらして描く。
 
-    文字の形は、文字を描く箱より少し内側にあるので、位置は「箱がどれだけずれたか」で比べる。
-    左寄せ[上]・中央揃え[中]・右寄せ[下] では、箱は「0・半分・全部」ずれる。
+    左寄せ[上]なら画像の左上、右寄せ[下]なら画像の右下、中央揃え[中]ならその中間に合う。
+    文字の形は、文字を描く箱より少し内側にあるので、内側に少し入った所にあることを確かめる。
+    画像（30px）は文字の高さ（40px）に合わせて 4/3 倍で描くので、X・Y も 4/3 倍の画素数ずれる。
     緑の文字が赤い画像に重なると縁の色が混ざるので、形は透明な画像（red と同じ大きさ）の上で測る。
     """
     clear = images["clear"]
     effects = {
         "plain": replace("赤", images["red"]),
-        "red_rb": nested("赤", images["red"], "+1", align="右寄せ[下]"),
+        "red_rb": nested("赤", images["red"], "+1", align="右寄せ[下]", x=-30, y=-30),
         "lt": nested("赤", clear, "+1"),
         "cm": nested("赤", clear, "+1", align="中央揃え[中]"),
         "rb": nested("赤", clear, "+1", align="右寄せ[下]"),
-        "shift": nested("赤", clear, "+1", x=7, y=5),
-        "zoom": nested("赤", clear, "+1", zoom=200),
+        "shift": nested("赤", clear, "+1", x=6, y=3),
+        "zoom": nested("赤", clear, "+1", x=6, y=3, zoom=200),
     }
     result = aviutl2.render_cases(
         {case_id: case(text("赤"), effect) for case_id, effect in effects.items()}, width=WIDTH, height=HEIGHT
     )
     red_box = color_box(result.images["plain"], RED)
-    red_left, red_top, _, _ = red_box
+    red_left, red_top, red_right, red_bottom = red_box
     green = {
         case_id: color_box(result.images[case_id], GREEN) for case_id in ("lt", "cm", "rb", "shift", "zoom")
     }
     lt_left, lt_top, lt_right, lt_bottom = green["lt"]
 
     # 左寄せ[上]：文字の形は、画像の左上の少し右下から始まる。
-    assert 0 <= lt_left - red_left < 6
-    assert 0 <= lt_top - red_top < 12
-    # 右寄せ[下]：文字の形は、画像の左上の少し左上で終わる。
+    assert 0 <= lt_left - red_left < 8
+    assert 0 <= lt_top - red_top < 16
+    # 右寄せ[下]：文字の形は、画像の右下の少し左上で終わる。
     rb_left, rb_top, rb_right, rb_bottom = green["rb"]
-    assert 0 <= red_left - rb_right < 6
-    assert 0 <= red_top - rb_bottom < 12
-    # 中央揃え[中] は、右寄せ[下] の半分だけずれる。
+    assert 0 <= red_right - rb_right < 8
+    assert 0 <= red_bottom - rb_bottom < 16
+    # 中央揃え[中] は、左寄せ[上] と右寄せ[下] の中間。
     cm_left, cm_top, _, _ = green["cm"]
-    assert abs((lt_left - cm_left) * 2 - (lt_left - rb_left)) <= 1
-    assert abs((lt_top - cm_top) * 2 - (lt_top - rb_top)) <= 1
+    assert abs(cm_left * 2 - (lt_left + rb_left)) <= 1
+    assert abs(cm_top * 2 - (lt_top + rb_top)) <= 1
+    # 4/3 倍で描くと、箱の位置が画素の途中になり、形の範囲が 1px 変わることがある。
     # 文字の部分の外（左上）へはみ出しても切れず、画像の位置も変わらない。
-    assert (rb_right - rb_left, rb_bottom - rb_top) == (lt_right - lt_left, lt_bottom - lt_top)
+    # 右寄せ[下]で X・Y を画像の幅（元の 30px）だけ戻すと、画像の左上の外側に出る。
+    assert is_near((rb_right - rb_left, rb_bottom - rb_top), (lt_right - lt_left, lt_bottom - lt_top))
     assert color_box(result.images["red_rb"], RED) == red_box
-    assert color_box(result.images["red_rb"], GREEN) == green["rb"]
-    # X・Y は、その画素数だけずらす。
-    assert green["shift"] == (lt_left + 7, lt_top + 5, lt_right + 7, lt_bottom + 5)
-    # 拡大率 200 で、約2倍の大きさになる。
+    red_rb_green = color_box(result.images["red_rb"], GREEN)
+    assert is_near(red_rb_green, (rb_left - 40, rb_top - 40, rb_right - 40, rb_bottom - 40))
+    # X=6・Y=3 は、画像と同じ 4/3 倍で 8px・4px ずれる。
+    assert is_near(green["shift"], (lt_left + 8, lt_top + 4, lt_right + 8, lt_bottom + 4))
+    # 拡大率 200 で、約2倍の大きさになり、X・Y のずれも2倍（16px・8px）になる。
     zoom_left, zoom_top, zoom_right, zoom_bottom = green["zoom"]
     assert abs((zoom_right - zoom_left) - (lt_right - lt_left) * 2) <= 3
     assert abs((zoom_bottom - zoom_top) - (lt_bottom - lt_top) * 2) <= 3
+    # 形の内側への入り方も2倍になるので、左上は「画像の左上 + 2 × (lt の入り方) + ずれ」。
+    assert abs(zoom_left - (red_left + (lt_left - red_left) * 2 + 16)) <= 2
+    assert abs(zoom_top - (red_top + (lt_top - red_top) * 2 + 8)) <= 2
+
+
+def test_nested_scale(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
+    """本文のサイズを2倍にすると、画像と一緒に、入れ子テキストの大きさと画像からのずれも2倍になる。"""
+    clear = images["clear"]
+    result = aviutl2.render_cases(
+        {
+            "red_40": case(text("赤", size=40), replace("赤", images["red"])),
+            "red_80": case(text("赤", size=80), replace("赤", images["red"])),
+            "green_40": case(text("赤", size=40), nested("赤", clear, "+1", align="中央揃え[中]", x=6, y=3)),
+            "green_80": case(text("赤", size=80), nested("赤", clear, "+1", align="中央揃え[中]", x=6, y=3)),
+        },
+        width=WIDTH,
+        height=HEIGHT,
+    )
+
+    relative = {}
+    sizes = {}
+    for size in (40, 80):
+        red_left, red_top, _, _ = color_box(result.images[f"red_{size}"], RED)
+        green_left, green_top, green_right, green_bottom = color_box(result.images[f"green_{size}"], GREEN)
+        relative[size] = (green_left - red_left, green_top - red_top)
+        sizes[size] = (green_right - green_left, green_bottom - green_top)
+    assert abs(sizes[80][0] - sizes[40][0] * 2) <= 3
+    assert abs(sizes[80][1] - sizes[40][1] * 2) <= 3
+    assert abs(relative[80][0] - relative[40][0] * 2) <= 2
+    assert abs(relative[80][1] - relative[40][1] * 2) <= 2
+
+
+def test_char_spacing(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
+    """置き換えた画像の前後にも、文字と同じく字間が空く。
+
+    字間 20 の本文「あ赤青い」では、字間 0 のときに比べ、赤は 20px、青は 40px、「い」は 60px 右にずれる。
+    入れ子テキストのフィルタでも同じ。
+    """
+    effects = {
+        "replace": lambda: replace("赤", images["red"]),
+        "nested": lambda: nested("赤", images["red"], "+1"),
+    }
+    cases = {}
+    for kind, make_effect in effects.items():
+        for spacing in (0, 20):
+            cases[f"{kind}_{spacing}"] = case(
+                text("あ赤青い", spacing=spacing), make_effect(), replace("青", images["blue"])
+            )
+    # 字間 20 では本文が 260px になるので、はみ出さないよう広い画面で描く。
+    result = aviutl2.render_cases(cases, width=GUIDE_WIDTH, height=HEIGHT)
+
+    def positions(case_id: str) -> tuple[int, int, int]:
+        image = result.images[case_id]
+        red_left = color_box(image, RED)[0]
+        _, _, blue_right, _ = blue_box = color_box(image, BLUE)
+        after_blue = color_box(image.crop((blue_right, 0, image.width, image.height)), WHITE)
+        assert after_blue is not None
+        return red_left, blue_box[0], blue_right + after_blue[0]
+
+    for kind in effects:
+        red_0, blue_0, last_0 = positions(f"{kind}_0")
+        red_20, blue_20, last_20 = positions(f"{kind}_20")
+        assert (red_20 - red_0, blue_20 - blue_0, last_20 - last_0) == (20, 40, 60)
 
 
 def test_nested_lines(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
     """複数行の入れ子テキストは、配置位置の向き（右寄せなら右端）で行をそろえる。"""
     result = aviutl2.render_cases(
-        {"right": case(text("赤"), nested("赤", images["red"], "1\n222", align="右寄せ[上]", x=200))},
+        {"right": case(text("赤"), nested("赤", images["red"], "1\n222", align="右寄せ[上]"))},
         width=WIDTH,
         height=HEIGHT,
     )
@@ -458,7 +542,7 @@ def test_nested_mixed(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
 
 
 def test_nested_look(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
-    """見た目：画像（40×40 で描く）の右下の角に、2行の入れ子テキストの右下をそろえて重ねる。
+    """見た目：画像（40×40 で描く）の右下に、2行の入れ子テキストの右下をそろえて重ねる。
 
     本文は、白い背景で見えるよう黒にする。
     """
@@ -466,7 +550,8 @@ def test_nested_look(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
     body.params["文字色"] = "000000"
     effects = case(
         body,
-        nested("赤", images["red"], "+1\n+20", align="右寄せ[下]", x=40, y=40),
+        # 画像（30px）を 4/3 倍で描くので、サイズ 15 の入れ子テキストは 20 の大きさで描かれる。
+        nested("赤", images["red"], "+1\n+20", align="右寄せ[下]", size=15),
         replace("青", images["blue"]),
     )
     result = aviutl2.render(Project(WIDTH, HEIGHT, [TimelineObject(0, 0, 0, effects)]), [0])
