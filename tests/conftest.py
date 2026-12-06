@@ -8,11 +8,11 @@ SCRIPT = REPOSITORY / "script"
 # テスト専用のスクリプト。
 TEST_SCRIPT = REPOSITORY / "tests" / "scripts"
 
-# tools/build-site.py が作る .au2pkg.zip を、手で入れるときと同じ場所（Script/Avicula）に置く手順。
+# tools/build-site.py が作る .au2pkg.zip を、手で入れるときと同じ場所に置く手順。
 INSTALL_STEPS = [
     InstallStep("download"),
     InstallStep("extract"),
-    InstallStep("copy", from_="{tmp}/Script/Avicula", to="{scriptsDir}/Avicula"),
+    InstallStep("copy", from_="{tmp}/Script/Aviculaスクリプト群", to="{scriptsDir}/Aviculaスクリプト群"),
 ]
 
 

@@ -10,13 +10,13 @@ AviUtl2 のスクリプトのリポジトリです。
 <https://osakanamaki.github.io/avicula/>
 
 使いたいスクリプトの `.au2pkg.zip` をダウンロードし、展開せずに AviUtl2 のプレビュー画面にドラッグ＆ドロップすると入ります。
-どのスクリプトも、AviUtl2 の Script フォルダの下の `Avicula` フォルダに入ります。
+どのスクリプトも、AviUtl2 の Script フォルダの下の `Aviculaスクリプト群` フォルダに入ります。
 
 ## スクリプト
 
 | スクリプト | 内容 |
 |---|---|
-| [サイコロ](https://osakanamaki.github.io/avicula/#random_dice) | トラックバーの移動方法。出目をランダムに変えて、指定した値でピタッと止まる |
+| [かんたんサイコロ](https://osakanamaki.github.io/avicula/#random_dice) | トラックバーの移動方法。出目をランダムに変えて、指定した値でピタッと止まる |
 
 ## 動作環境
 
