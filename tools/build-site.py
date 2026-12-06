@@ -13,8 +13,8 @@ script/ の下のフォルダ1つを、1つの配布物にする。フォルダ�
 zip の中身:
     package.ini                       パッケージの識別子・名前・情報
     package.txt                       入れるときに表示する文
-    Script/Avicula/<スクリプト>       フォルダの中の package.toml 以外のファイル
-    Script/Avicula/LICENSE.txt        ライセンス
+    Script/Aviculaスクリプト群/<スクリプト>    フォルダの中の package.toml 以外のファイル
+    Script/Aviculaスクリプト群/LICENSE.txt     ライセンス
 """
 
 import html
@@ -30,7 +30,7 @@ SCRIPT_DIR = REPOSITORY / "script"
 SITE_DIR = REPOSITORY / "_site"
 
 # どの配布物も、AviUtl2 の Script フォルダの下の、このフォルダに入れる。
-SCRIPT_FOLDER = "Avicula"
+SCRIPT_FOLDER = "Aviculaスクリプト群"
 AUTHOR = "osakanamaki"
 REPOSITORY_URL = "https://github.com/osakanamaki/avicula"
 PACKAGE_INFO_FILE = "package.toml"
@@ -93,7 +93,7 @@ def to_crlf(text: str) -> bytes:
 
 
 def package_ini(script: Script) -> str:
-    # uninstallSubFolderFile は付けない。Script/Avicula はほかの配布物と共有するので、
+    # uninstallSubFolderFile は付けない。Script/Aviculaスクリプト群 はほかの配布物と共有するので、
     # アンインストールでフォルダの中を全て消すと、ほかの配布物まで消えてしまう。
     return (
         "[package]\n"

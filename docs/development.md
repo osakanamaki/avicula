@@ -28,7 +28,7 @@ AviUtl2 のスクリプトはビルド不要です。所定のフォルダに置
 4. `tests/test_<識別子>.py` にテストを書く。
 5. README の「スクリプト」の表に足す。
 
-配布物は `<識別子>-v<版>.au2pkg.zip` になり、AviUtl2 の `Script\Avicula\` に入ります。
+配布物は `<識別子>-v<版>.au2pkg.zip` になり、AviUtl2 の `Script\Aviculaスクリプト群\` に入ります。
 版を上げるときは `package.toml` の `version` だけを書き換えます。
 
 ## 初回セットアップ
