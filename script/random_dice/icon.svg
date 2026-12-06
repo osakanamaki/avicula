@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="かんたんサイコロのアイコン">
+  <!-- 背景 -->
+  <rect width="256" height="256" rx="36" fill="#15171c"/>
+
+  <!-- 上：ランダムに変わる出目が、1つの出目に決まる様子 -->
+  <!-- 変わっている途中の出目（「?」・2・1） -->
+  <g transform="rotate(-10 44 46)">
+    <rect x="24" y="26" width="40" height="40" rx="8" fill="#f4f4f4"/>
+    <text x="44" y="57" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="30" fill="#15171c">?</text>
+  </g>
+  <g transform="rotate(8 58 96)">
+    <rect x="38" y="76" width="40" height="40" rx="8" fill="#f4f4f4"/>
+    <circle cx="49" cy="87" r="5" fill="#15171c"/>
+    <circle cx="67" cy="105" r="5" fill="#15171c"/>
+  </g>
+  <g transform="rotate(-4 102 64)">
+    <rect x="82" y="44" width="40" height="40" rx="8" fill="#f4f4f4"/>
+    <circle cx="102" cy="64" r="8" fill="#e5383b"/>
+  </g>
+  <!-- 矢印 -->
+  <g fill="none" stroke="#e5383b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="132" y1="74" x2="160" y2="74"/>
+    <polyline points="151,65 160,74 151,83"/>
+  </g>
+  <!-- 決まった出目（6） -->
+  <rect x="170" y="38" width="66" height="72" rx="10" fill="#f4f4f4"/>
+  <g fill="#15171c">
+    <circle cx="189" cy="56" r="6"/>
+    <circle cx="217" cy="56" r="6"/>
+    <circle cx="189" cy="74" r="6"/>
+    <circle cx="217" cy="74" r="6"/>
+    <circle cx="189" cy="92" r="6"/>
+    <circle cx="217" cy="92" r="6"/>
+  </g>
+
+  <!-- 下：AviUtl2 のタイムライン上のオブジェクトと、止める時間に置いた中間点 -->
+  <rect x="20" y="170" width="216" height="52" rx="4" fill="#2f7bff"/>
+  <line x1="172" y1="170" x2="172" y2="222" stroke="#f4f4f4" stroke-width="4"/>
+  <polygon points="154,140 190,140 172,166" fill="#f4f4f4"/>
+</svg>
