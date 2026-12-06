@@ -30,17 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: リポジトリを取り出す
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: uv を入れる
-        uses: astral-sh/setup-uv@v6
+        # setup-uv は v8 から「v10」のような短いタグを出さないので、版まで書く。
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: 配布サイトを作る
         # 標準ライブラリだけで動くので、開発用の依存は入れない。
         run: uv run --no-project --python 3.12 python tools/build-site.py
 
       - name: 配布サイトを Pages の成果物にする
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -53,4 +54,4 @@ jobs:
     steps:
       - name: Pages に公開する
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
