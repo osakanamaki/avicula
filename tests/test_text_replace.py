@@ -23,11 +23,12 @@ BLUE = (0, 0, 255)
 
 @pytest.fixture(scope="module")
 def images(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
-    """置き換える画像。red は 30×30、blue は 20×10 の単色。"""
+    """置き換える画像。red は 30×30、blue は 20×10、big は 100×100（行の高さより大きい）の単色。"""
     folder = tmp_path_factory.mktemp("images")
-    paths = {"red": folder / "red.png", "blue": folder / "blue.png"}
+    paths = {"red": folder / "red.png", "blue": folder / "blue.png", "big": folder / "big.png"}
     Image.new("RGBA", (30, 30), (*RED, 255)).save(paths["red"])
     Image.new("RGBA", (20, 10), (*BLUE, 255)).save(paths["blue"])
+    Image.new("RGBA", (100, 100), (*RED, 255)).save(paths["big"])
     return paths
 
 
@@ -91,6 +92,38 @@ def test_size(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
         left, top, right, bottom = color_box(result.images[case_id], color)
         sizes[case_id] = (right - left, bottom - top)
     assert sizes == {"fit": (40, 40), "original": (30, 30), "fit_wide": (80, 40)}
+
+
+def test_tall(aviutl2: AviUtl2, images: dict[str, Path]) -> None:
+    """行より背の高い画像（元の大きさ）は切れずに描かれ、文字の行の位置は「テキスト」と同じまま。
+
+    行の高さは 54px なので、100px の画像は行の上下中央から、上下に 23px ずつはみ出す。
+    """
+    center_x, center_y = WIDTH // 2, HEIGHT // 2
+    big = {"size": "元の大きさ"}
+    result = aviutl2.render_cases(
+        {
+            "top": case(text("赤"), replace("赤", images["big"], **big)),
+            "middle": case(text("赤", align="中央揃え[中]"), replace("赤", images["big"], **big)),
+            "lines": case(text("赤\nあ"), replace("赤", images["big"], **big)),
+            "inline": case(text("あ赤い"), replace("赤", images["big"], **big)),
+            "plain": case(text("あいう")),
+        },
+        width=WIDTH,
+        height=HEIGHT,
+    )
+
+    boxes = {case_id: color_box(result.images[case_id], RED) for case_id in ["top", "middle", "lines"]}
+    assert boxes == {
+        "top": (center_x, center_y - 23, center_x + 100, center_y + 77),
+        "middle": (center_x - 50, center_y - 50, center_x + 50, center_y + 50),
+        "lines": (center_x, center_y - 23, center_x + 100, center_y + 77),
+    }
+    # 先頭の「あ」は、置き換えのない「テキスト」と同じ位置に描かれる。
+    first_character = (center_x, center_y - 10, center_x + 30, center_y + 64)
+    assert same_image(
+        result.images["inline"].crop(first_character), result.images["plain"].crop(first_character)
+    )
 
 
 def test_align(aviutl2: AviUtl2, images: dict[str, Path]) -> None:

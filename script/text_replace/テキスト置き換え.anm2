@@ -283,11 +283,32 @@ local function draw_lines(measured_lines, font, alignment)
 	local _, two_lines_height = obj.load("text.layout", "あ\nあ")
 	local line_pitch = two_lines_height - line_height
 
+	-- 文字の行の位置は「テキスト」と同じに保つ（行の送りは変えない）。
+	-- 文字の部分（text_block）の上端を 0 として、各行の上下中央の位置を決める。
+	local text_block_height = line_height + line_pitch * (#measured_lines - 1)
+	local function line_center_y(line_index)
+		return (line_index - 1) * line_pitch + line_height / 2
+	end
+
+	-- 行より背の高い画像は、行からはみ出す。はみ出した分だけ、仮想バッファを上下に広げる。
+	local content_top = 0
+	local content_bottom = text_block_height
+	for line_index, line in ipairs(measured_lines) do
+		for _, part in ipairs(line.parts) do
+			content_top = math.min(content_top, line_center_y(line_index) - part.height / 2)
+			content_bottom = math.max(content_bottom, line_center_y(line_index) + part.height / 2)
+		end
+	end
+	local extra_top = math.ceil(-content_top)
+	local extra_bottom = math.ceil(content_bottom - text_block_height)
+
 	local canvas_width = 1
 	for _, line in ipairs(measured_lines) do
 		canvas_width = math.max(canvas_width, math.ceil(line.width))
 	end
-	local canvas_height = math.max(1, math.ceil(line_height + line_pitch * (#measured_lines - 1)))
+	local canvas_height = math.max(1, math.ceil(text_block_height) + extra_top + extra_bottom)
+	-- 仮想バッファの中心を原点としたときの、文字の部分の上端。
+	local text_block_top = -canvas_height / 2 + extra_top
 
 	obj.setoption("drawtarget", "tempbuffer", canvas_width, canvas_height)
 	for line_index, line in ipairs(measured_lines) do
@@ -298,7 +319,7 @@ local function draw_lines(measured_lines, font, alignment)
 			left = canvas_width / 2 - line.width
 		end
 		-- 行の上下中央。仮想バッファの中心が原点。
-		local center_y = -canvas_height / 2 + (line_index - 1) * line_pitch + line_height / 2
+		local center_y = text_block_top + line_center_y(line_index)
 		local x = left
 		for _, part in ipairs(line.parts) do
 			local center_x = x + part.width / 2
@@ -316,6 +337,8 @@ local function draw_lines(measured_lines, font, alignment)
 	obj.load("tempbuffer")
 
 	-- 文字揃えの基準点に合わせる（「テキスト」と同じく、左寄せ[上]なら左上が基準）。
+	-- 上下の基準は、広げた仮想バッファではなく、文字の部分の上端・中央・下端にする。
+	-- 背の高い画像を置いても、文字の行の位置が動かないようにするため。
 	if alignment.horizontal == "left" then
 		obj.cx = -obj.w / 2
 	elseif alignment.horizontal == "right" then
@@ -324,11 +347,11 @@ local function draw_lines(measured_lines, font, alignment)
 		obj.cx = 0
 	end
 	if alignment.vertical == "top" then
-		obj.cy = -obj.h / 2
+		obj.cy = text_block_top
 	elseif alignment.vertical == "bottom" then
-		obj.cy = obj.h / 2
+		obj.cy = text_block_top + text_block_height
 	else
-		obj.cy = 0
+		obj.cy = text_block_top + text_block_height / 2
 	end
 end
 
