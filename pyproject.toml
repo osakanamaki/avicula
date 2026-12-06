@@ -1,0 +1,36 @@
+[project]
+name = "avicula"
+version = "0.0.0"
+description = "AviUtl2 の小規模なスクリプト集「Avicula」（配布の版は script/ の各フォルダの package.toml に書く）"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "aviutl2-pyrrhulina",
+    "go-task-bin>=3.40",
+    "pillow>=12.1",
+    # 並列実行（task test の -n 4）に使う。
+    "pytest-xdist>=3.8",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+aviutl2-pyrrhulina = { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.4.0/aviutl2_pyrrhulina-0.4.0-py3-none-any.whl" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # ピルリナの項目名の検査や読み込みの検査が省かれたら、気づけるよう失敗にする。
+    "error:効果 .* の項目名は確かめませんでした:UserWarning",
+    "error:スクリプトの読み込みの検査を省きました:UserWarning",
+]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PTH"]

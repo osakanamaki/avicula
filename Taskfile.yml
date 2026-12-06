@@ -1,0 +1,18 @@
+version: "3"
+
+tasks:
+  check:
+    desc: 静的検査
+    cmds:
+      - uv run ruff format --check
+      - uv run ruff check
+
+  test:
+    desc: AviUtl2 を起動してスクリプトを検証する
+    cmds:
+      - uv run pytest -n 4 {{.CLI_ARGS}}
+
+  site:
+    desc: 配布サイト（_site/）を作る
+    cmds:
+      - uv run python tools/build-site.py
