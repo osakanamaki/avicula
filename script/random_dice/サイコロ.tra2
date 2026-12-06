@@ -1,0 +1,27 @@
+--param:最小,1
+--param:最大,6
+--param:間隔,3
+--param:乱数の種,0
+
+-- サイコロ（トラックバーの移動方法）
+--
+-- 最後の区間より前は、出目（最小〜最大の整数）をランダムに出し、「間隔」のフレームごとに切り替える。
+-- 最後の区間に入ったら、終点の値で止まる。中間点が無い（開始点と終点だけ）ときは、ずっと出目を変え続ける。
+
+local minimum, maximum, interval, seed = obj.getpoint("param")
+local point_count = obj.getpoint("num")
+local section = math.floor(obj.getpoint("index"))
+local last_section = point_count - 2
+
+if point_count > 2 and section >= last_section then
+	return obj.getpoint(point_count - 1)
+end
+
+if minimum > maximum then
+	minimum, maximum = maximum, minimum
+end
+interval = math.max(1, math.floor(interval))
+
+local frame = math.floor(obj.getpoint("time") * obj.getpoint("framerate") + 0.5)
+local step = math.floor(frame / interval)
+return obj.rand(minimum, maximum, seed, step)

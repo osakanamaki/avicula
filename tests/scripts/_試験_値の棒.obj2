@@ -1,0 +1,29 @@
+--track0:値1,-100,100,0,0.01
+--track1:値2,-100,100,0,0.01
+--track2:値3,-100,100,0,0.01
+--track3:値4,-100,100,0,0.01
+
+-- テスト専用。track0〜3 の値を、幅 10px・高さ「切り捨て(値) × 10px」の白い棒4本（値は 20 まで）で描く。
+-- 棒は左から 20px ごと、下端をそろえて並べる。値が 0 以下の棒は描かない。
+
+local BAR_WIDTH = 10
+local BAR_PITCH = 20
+local UNIT_HEIGHT = 10
+local CANVAS_WIDTH = BAR_PITCH * 4
+local CANVAS_HEIGHT = UNIT_HEIGHT * 20
+
+local values = { obj.track0, obj.track1, obj.track2, obj.track3 }
+
+obj.setoption("drawtarget", "tempbuffer", CANVAS_WIDTH, CANVAS_HEIGHT)
+obj.load("figure", "四角形", 0xffffff, 1)
+for bar_index, value in ipairs(values) do
+	local height = math.floor(value) * UNIT_HEIGHT
+	if height > 0 then
+		local left = -CANVAS_WIDTH / 2 + (bar_index - 1) * BAR_PITCH
+		local right = left + BAR_WIDTH
+		local bottom = CANVAS_HEIGHT / 2
+		local top = bottom - height
+		obj.drawpoly(left, top, 0, right, top, 0, right, bottom, 0, left, bottom, 0)
+	end
+end
+obj.load("tempbuffer")
