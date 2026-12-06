@@ -1,0 +1,56 @@
+# main の script/ から配布サイト（index.html と .au2pkg.zip）を作り、GitHub Pages に公開する。
+#
+# AviUtl2 を使う検査（task test）は GitHub Actions では回せないので、main に入れる前に手元で行う。
+name: 配布サイトを公開
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "script/**"
+      - "tools/build-site.py"
+      - "LICENSE"
+      - ".github/workflows/pages.yml"
+  # Actions の画面から、手で公開することもできる。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 公開が重なったときは、順番に1つずつ行う。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリを取り出す
+        uses: actions/checkout@v4
+
+      - name: uv を入れる
+        uses: astral-sh/setup-uv@v6
+
+      - name: 配布サイトを作る
+        # 標準ライブラリだけで動くので、開発用の依存は入れない。
+        run: uv run --no-project --python 3.12 python tools/build-site.py
+
+      - name: 配布サイトを Pages の成果物にする
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pages に公開する
+        id: deployment
+        uses: actions/deploy-pages@v4

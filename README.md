@@ -1,2 +1,29 @@
-# avicula
-【Aviutl2】小規模な自作スクリプトの管理
+# 🐚 Avicula
+
+AviUtl2 のスクリプトのリポジトリです。
+
+1つのリポジトリとして切り出すには小規模なスクリプトを、まとめて管理します。
+このリポジトリのスクリプトは、AviUtl2 カタログには登録しません。GitHub Pages で配布します。
+
+## 配布ページ
+
+<https://osakanamaki.github.io/avicula/>
+
+使いたいスクリプトの `.au2pkg.zip` をダウンロードし、展開せずに AviUtl2 のプレビュー画面にドラッグ＆ドロップすると入ります。
+どのスクリプトも、AviUtl2 の Script フォルダの下の `Avicula` フォルダに入ります。
+
+## スクリプト
+
+まだありません。
+
+## 動作環境
+
+- AviUtl ExEdit2 v2.1.17 以降
+
+## 開発
+
+開発環境の作り方とスクリプトの足し方は [docs/development.md](docs/development.md) を参照してください。
+
+## ライセンス
+
+[MIT License](LICENSE)
