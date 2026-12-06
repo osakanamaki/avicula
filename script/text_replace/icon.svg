@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="テキスト置き換えのアイコン">
+  <!-- 背景 -->
+  <rect width="256" height="256" rx="36" fill="#15171c"/>
+
+  <!-- 「テキスト置き換え」。「置」の1文字が置き換えられている様子 -->
+  <g font-family="'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-weight="bold" font-size="40" fill="#f4f4f4">
+    <text x="30" y="72">テキスト</text>
+    <rect x="80" y="90" width="50" height="52" rx="6" fill="#ffd60a"/>
+    <text x="85" y="131" fill="#e5383b">置</text>
+    <text x="132" y="131">き換え</text>
+  </g>
+
+  <!-- 使いどころの例：「キャラ × 1」のキャラの部分を画像に置き換える -->
+  <rect x="24" y="158" width="208" height="76" rx="12" fill="#ffffff" fill-opacity="0.06"/>
+  <g fill="none" stroke="#f4f4f4" stroke-width="5" stroke-linecap="round">
+    <circle cx="76" cy="196" r="26"/>
+    <line x1="67" y1="186" x2="67" y2="195"/>
+    <line x1="85" y1="186" x2="85" y2="195"/>
+    <path d="M64 205 Q76 215 88 205"/>
+  </g>
+  <g font-family="'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-weight="bold" fill="#f4f4f4">
+    <text x="124" y="212" font-size="36">×</text>
+    <text x="164" y="214" font-size="44">1</text>
+  </g>
+</svg>

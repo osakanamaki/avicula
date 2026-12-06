@@ -5,15 +5,17 @@
 
 script/ の下のフォルダ1つを、1つの配布物にする。フォルダ名（英語）が機能の識別子で、
 フォルダの中の package.toml に、表示名・版・説明・使い方を書く。
+フォルダの中の icon.svg は、配布ページで説明の横に出すアイコン（zip には入れない）。
 
 作るもの:
     _site/index.html                     配布物の一覧と、入れ方・使い方
     _site/<フォルダ名>-v<版>.au2pkg.zip  パッケージファイル（AviUtl2 のプレビューへドラッグ＆ドロップで入る）
+    _site/icons/<フォルダ名>.svg         配布ページのアイコン（icon.svg があるときだけ）
 
 zip の中身:
     package.ini                       パッケージの識別子・名前・情報
     package.txt                       入れるときに表示する文
-    Script/Aviculaスクリプト群/<スクリプト>    フォルダの中の package.toml 以外のファイル
+    Script/Aviculaスクリプト群/<スクリプト>    フォルダの中の package.toml・icon.svg 以外のファイル
     Script/Aviculaスクリプト群/LICENSE.txt     ライセンス
 """
 
@@ -33,7 +35,12 @@ SITE_DIR = REPOSITORY / "_site"
 SCRIPT_FOLDER = "Aviculaスクリプト群"
 AUTHOR = "osakanamaki"
 REPOSITORY_URL = "https://github.com/osakanamaki/avicula"
+NICONI_COMMONS_ID = "nc516522"
+NICONI_COMMONS_URL = f"https://commons.nicovideo.jp/works/{NICONI_COMMONS_ID}"
 PACKAGE_INFO_FILE = "package.toml"
+# 配布ページのアイコン。AviUtl2 には要らないので zip には入れない。
+ICON_FILE = "icon.svg"
+ICON_DIR_NAME = "icons"
 
 # テキストとして改行をそろえるファイル（AviUtl2 のスクリプト）。それ以外はそのまま入れる。
 TEXT_EXTENSIONS = (".anm2", ".obj2", ".cam2", ".scn2", ".tra2", ".lua")
@@ -57,11 +64,22 @@ class Script:
     def archive_name(self) -> str:
         return f"{self.identifier}-v{self.version}.au2pkg.zip"
 
+    @property
+    def icon(self) -> Path | None:
+        icon_path = self.folder / ICON_FILE
+        if icon_path.is_file():
+            return icon_path
+        return None
+
+    @property
+    def icon_url(self) -> str:
+        return f"{ICON_DIR_NAME}/{self.identifier}.svg"
+
     def files(self) -> list[Path]:
         return [
             path
             for path in sorted(self.folder.iterdir())
-            if path.is_file() and path.name != PACKAGE_INFO_FILE
+            if path.is_file() and path.name not in (PACKAGE_INFO_FILE, ICON_FILE)
         ]
 
 
@@ -123,18 +141,35 @@ def build_archive(script: Script) -> Path:
     return archive_path
 
 
+def copy_icon(script: Script) -> Path | None:
+    if script.icon is None:
+        return None
+    icon_path = SITE_DIR / script.icon_url
+    icon_path.parent.mkdir(exist_ok=True)
+    shutil.copyfile(script.icon, icon_path)
+    return icon_path
+
+
 def script_section(script: Script) -> str:
     name = html.escape(script.name)
     archive_name = html.escape(script.archive_name)
-    usage_items = "\n".join(f"      <li>{html.escape(line)}</li>" for line in script.usage)
+    usage_items = "\n".join(f"        <li>{html.escape(line)}</li>" for line in script.usage)
+    icon = ""
+    if script.icon is not None:
+        # アイコンは飾りなので、読み上げでは飛ばす（alt を空にする）。
+        icon_url = html.escape(script.icon_url)
+        icon = f'    <img class="icon" src="{icon_url}" alt="" width="96" height="96">\n'
     return (
         f'  <section id="{html.escape(script.identifier)}">\n'
-        f"    <h2>{name} <small>v{html.escape(script.version)}</small></h2>\n"
-        f"    <p>{html.escape(script.summary)}</p>\n"
-        f'    <p><a class="download" href="{archive_name}">{archive_name} をダウンロード</a></p>\n'
-        "    <ul>\n"
+        f"{icon}"
+        '    <div class="content">\n'
+        f"      <h2>{name} <small>v{html.escape(script.version)}</small></h2>\n"
+        f"      <p>{html.escape(script.summary)}</p>\n"
+        f'      <p><a class="download" href="{archive_name}">{archive_name} をダウンロード</a></p>\n'
+        "      <ul>\n"
         f"{usage_items}\n"
-        "    </ul>\n"
+        "      </ul>\n"
+        "    </div>\n"
         "  </section>\n"
     )
 
@@ -153,7 +188,17 @@ def index_html(scripts: list[Script]) -> str:
     :root {{ color-scheme: light dark; }}
     body {{ max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.7;
             font-family: "Yu Gothic UI", "Meiryo", sans-serif; }}
-    section {{ border-top: 1px solid #8884; padding-top: 0.5rem; margin-top: 1.5rem; }}
+    section {{ display: flex; gap: 1.25rem; align-items: flex-start;
+               border-top: 1px solid #8884; padding-top: 1rem; margin-top: 1.5rem; }}
+    section .icon {{ flex: none; width: 96px; height: 96px; margin-top: 0.75rem; }}
+    section .content {{ flex: 1; min-width: 0; }}
+    section h2 {{ margin-top: 0.5rem; }}
+    footer {{ margin-top: 3rem; padding: 1rem 0 2rem; border-top: 1px solid #8884;
+              font-size: 0.9rem; opacity: 0.8; }}
+    @media (max-width: 30rem) {{
+      section {{ gap: 0.75rem; }}
+      section .icon {{ width: 64px; height: 64px; }}
+    }}
     small {{ font-weight: normal; opacity: 0.7; }}
     code {{ background: #8882; padding: 0 0.25rem; border-radius: 0.25rem; }}
     a.download {{ font-weight: bold; }}
@@ -162,6 +207,8 @@ def index_html(scripts: list[Script]) -> str:
 <body>
   <h1>🐚 Avicula</h1>
   <p>AviUtl2 の小さなスクリプト集です。</p>
+  <p>ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
+     動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。</p>
 
   <h2>入れ方</h2>
   <ol>
@@ -189,6 +236,9 @@ def main() -> int:
     for script in scripts:
         archive_path = build_archive(script)
         print(archive_path.relative_to(REPOSITORY).as_posix())
+        icon_path = copy_icon(script)
+        if icon_path is not None:
+            print(icon_path.relative_to(REPOSITORY).as_posix())
     (SITE_DIR / "index.html").write_text(index_html(scripts), encoding="utf-8")
     return 0
 
