@@ -17,6 +17,7 @@ AviUtl2 のスクリプトのリポジトリです。
 | スクリプト | 内容 |
 |---|---|
 | [かんたんサイコロ](https://osakanamaki.github.io/avicula/#random_dice) | トラックバーの移動方法。出目をランダムに変えて、指定した値でピタッと止まる |
+| [テキスト置き換え](https://osakanamaki.github.io/avicula/#text_replace) | テキストオブジェクトのフィルタ効果。本文の中の決まった文字を、画像に置き換えて表示する |
 
 ## 動作環境
 
