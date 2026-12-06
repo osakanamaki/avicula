@@ -196,7 +196,7 @@ def index_html(scripts: list[Script]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🐚 Avicula</title>
+  <title>Avicula</title>
   <link rel="icon" href="{html.escape(FAVICON_URL)}">
   <style>
     :root {{ color-scheme: light dark; }}
