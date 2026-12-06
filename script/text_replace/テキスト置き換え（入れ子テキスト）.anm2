@@ -1,0 +1,31 @@
+--value@replace_kind:種類,"テキスト置き換え"
+--hide@replace_kind
+--string@target:置き換える文字列,""
+--file@image:画像
+--select@size_mode:画像の大きさ=1,文字の高さに合わせる=1,元の大きさ=2
+--text@nested_text:テキスト,""
+--track@nested_size:サイズ,1,1000,40,0.01
+--track@nested_char_spacing:字間,-100,100,0,0.01
+--track@nested_line_spacing:行間,-100,100,0,0.01
+--font@nested_font:フォント,Yu Gothic UI
+--color@nested_text_color:文字色,0xffffff
+--color@nested_edge_color:影・縁色,0x000000
+--select@nested_decoration:文字装飾=0,標準文字=0,影付き文字=1,影付き文字(薄)=2,縁取り文字=3,縁取り文字(細)=4,縁取り文字(太)=5,縁取り文字(角)=6
+--select@nested_alignment:配置位置=1,左寄せ[上]=1,中央揃え[上]=2,右寄せ[上]=3,左寄せ[中]=4,中央揃え[中]=5,右寄せ[中]=6,左寄せ[下]=7,中央揃え[下]=8,右寄せ[下]=9
+--check@nested_bold:B,0
+--check@nested_italic:I,0
+--track@nested_x:X,-10000,10000,0,0.01
+--track@nested_y:Y,-10000,10000,0,0.01
+--track@nested_zoom:拡大率,0,5000,100,0.01
+
+-- テキスト置き換え（入れ子テキスト）
+--
+-- 「テキスト置き換え」と同じく、本文の中の「置き換える文字列」を「画像」に置き換える。
+-- さらに、置き換えた画像の左上を原点として、「テキスト」を重ねて描く（「+1」などの添え字に使う）。
+-- 「配置位置」は、入れ子テキストのどの点を「原点＋(X, Y)」に合わせるかを決める。
+-- 「テキスト」が空なら、「テキスト置き換え」と同じ動きになる。
+-- 文字の項目の名前と既定値は、「テキスト」オブジェクトに合わせている。
+-- 処理は「テキスト置き換え」と共通なので、同じフォルダの avicula_text_replace.lua にまとめている。
+
+local text_replace = require("avicula_text_replace")
+text_replace.run(obj)
