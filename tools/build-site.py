@@ -4,7 +4,7 @@
     uv run python tools/build-site.py
 
 script/ の下のフォルダ1つを、1つの配布物にする。フォルダ名（英語）が機能の識別子で、
-フォルダの中の package.toml に、表示名・版・説明・使い方を書く。
+フォルダの中の package.toml に、表示名・版・説明・使い方（MAX_USAGE_LINES 項目まで）を書く。
 フォルダの中の icon.svg は、配布ページで説明の横に出すアイコン（zip には入れない）。
 
 作るもの:
@@ -41,6 +41,14 @@ PACKAGE_INFO_FILE = "package.toml"
 # 配布ページのアイコン。AviUtl2 には要らないので zip には入れない。
 ICON_FILE = "icon.svg"
 ICON_DIR_NAME = "icons"
+# 配布ページの説明はシンプルにする。使い方は、この数の項目まで。
+MAX_USAGE_LINES = 3
+# 配布ページのタブに出すアイコン（🐚 を描いた SVG）。
+FAVICON_URL = (
+    "data:image/svg+xml,"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"
+    "<text y='.9em' font-size='90'>🐚</text></svg>"
+)
 
 # テキストとして改行をそろえるファイル（AviUtl2 のスクリプト）。それ以外はそのまま入れる。
 TEXT_EXTENSIONS = (".anm2", ".obj2", ".cam2", ".scn2", ".tra2", ".lua")
@@ -86,6 +94,11 @@ class Script:
 def load_script(folder: Path) -> Script:
     with (folder / PACKAGE_INFO_FILE).open("rb") as file:
         info = tomllib.load(file)
+    if len(info["usage"]) > MAX_USAGE_LINES:
+        raise ValueError(
+            f"{folder.name}/{PACKAGE_INFO_FILE} の usage は {MAX_USAGE_LINES} 項目までにしてください"
+            f"（今は {len(info['usage'])} 項目）。"
+        )
     return Script(
         folder=folder,
         name=info["name"],
@@ -166,7 +179,7 @@ def script_section(script: Script) -> str:
         f"      <h2>{name} <small>v{html.escape(script.version)}</small></h2>\n"
         f"      <p>{html.escape(script.summary)}</p>\n"
         f'      <p><a class="download" href="{archive_name}">{archive_name} をダウンロード</a></p>\n'
-        "      <ul>\n"
+        '      <ul class="note">\n'
         f"{usage_items}\n"
         "      </ul>\n"
         "    </div>\n"
@@ -183,7 +196,8 @@ def index_html(scripts: list[Script]) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🐚 Avicula</title>
+  <title>Avicula</title>
+  <link rel="icon" href="{html.escape(FAVICON_URL)}">
   <style>
     :root {{ color-scheme: light dark; }}
     body {{ max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.7;
@@ -202,13 +216,15 @@ def index_html(scripts: list[Script]) -> str:
     small {{ font-weight: normal; opacity: 0.7; }}
     code {{ background: #8882; padding: 0 0.25rem; border-radius: 0.25rem; }}
     a.download {{ font-weight: bold; }}
+    /* 補足の文（使い方・ニコニ・コモンズの案内）は、小さく薄くして主張を控えめにする。 */
+    .note {{ font-size: 0.9rem; opacity: 0.75; }}
   </style>
 </head>
 <body>
   <h1>🐚 Avicula</h1>
   <p>AviUtl2 の小さなスクリプト集です。</p>
-  <p>ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
-     動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。</p>
+  <p class="note">ニコニコ動画投稿時は、作品ID: <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a>
+    を親作品登録していただけるとうれしいです（必須ではありません）。</p>
 
   <h2>入れ方</h2>
   <ol>
