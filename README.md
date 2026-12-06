@@ -23,6 +23,11 @@ AviUtl2 のスクリプトのリポジトリです。
 
 - AviUtl ExEdit2 v2.1.17 以降
 
+## ニコニ・コモンズ
+
+ニコニ・コモンズの作品 ID は [nc516522](https://commons.nicovideo.jp/works/nc516522) です。
+動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。
+
 ## 開発
 
 開発環境の作り方とスクリプトの足し方は [docs/development.md](docs/development.md) を参照してください。

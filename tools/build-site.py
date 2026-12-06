@@ -35,6 +35,8 @@ SITE_DIR = REPOSITORY / "_site"
 SCRIPT_FOLDER = "Aviculaスクリプト群"
 AUTHOR = "osakanamaki"
 REPOSITORY_URL = "https://github.com/osakanamaki/avicula"
+NICONI_COMMONS_ID = "nc516522"
+NICONI_COMMONS_URL = f"https://commons.nicovideo.jp/works/{NICONI_COMMONS_ID}"
 PACKAGE_INFO_FILE = "package.toml"
 # 配布ページのアイコン。AviUtl2 には要らないので zip には入れない。
 ICON_FILE = "icon.svg"
@@ -205,6 +207,8 @@ def index_html(scripts: list[Script]) -> str:
 <body>
   <h1>🐚 Avicula</h1>
   <p>AviUtl2 の小さなスクリプト集です。</p>
+  <p>ニコニ・コモンズの作品 ID は <a href="{NICONI_COMMONS_URL}">{NICONI_COMMONS_ID}</a> です。
+     動画などで使ったときは、親作品に登録していただけるとうれしいです（必須ではありません）。</p>
 
   <h2>入れ方</h2>
   <ol>
