@@ -83,7 +83,7 @@ uv run task check
 uv run task test
 ```
 
-`task test` は、pytest-xdist で 4 つ並列に実行します（AviUtl2 のウィンドウが同時に開きます）。
+`task test` は、pytest-xdist で 4 つ並列に実行します（AviUtl2 はウィンドウを隠して起動します）。
 
 配布物を入れた状態でも確かめるときは、配布サイトを作ってから、zip を指定します。
 

@@ -20,7 +20,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aviutl2-pyrrhulina", url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.4.0/aviutl2_pyrrhulina-0.4.0-py3-none-any.whl" },
+    { name = "aviutl2-pyrrhulina", url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.5.0/aviutl2_pyrrhulina-0.5.0-py3-none-any.whl" },
     { name = "go-task-bin", specifier = ">=3.40" },
     { name = "pillow", specifier = ">=12.1" },
     { name = "pytest-xdist", specifier = ">=3.8" },
@@ -29,23 +29,25 @@ dev = [
 
 [[package]]
 name = "aviutl2-pyrrhulina"
-version = "0.4.0"
-source = { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.4.0/aviutl2_pyrrhulina-0.4.0-py3-none-any.whl" }
+version = "0.5.0"
+source = { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.5.0/aviutl2_pyrrhulina-0.5.0-py3-none-any.whl" }
 dependencies = [
     { name = "pillow" },
     { name = "pytest" },
     { name = "xxhash" },
 ]
 wheels = [
-    { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.4.0/aviutl2_pyrrhulina-0.4.0-py3-none-any.whl", hash = "sha256:ba83b80ffdc84488aeb11672d68249192a78a8b029baa1abb88b09a7fe8a1408" },
+    { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.5.0/aviutl2_pyrrhulina-0.5.0-py3-none-any.whl", hash = "sha256:87884f6361b4085bba46a7b16fb1fc61f443af5f97530b9f5866ea4fecd50d06" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3" },
     { name = "pillow", specifier = ">=11" },
     { name = "pytest", specifier = ">=8" },
     { name = "xxhash", specifier = ">=4.1.0" },
 ]
+provides-extras = ["mcp"]
 
 [[package]]
 name = "colorama"

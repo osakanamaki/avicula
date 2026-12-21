@@ -1,6 +1,6 @@
 # 🐚 アビキュラ（Avicula）
 
-[![検証済みのAviUtl2](https://img.shields.io/badge/AviUtl2-2.1.17-blue)](https://spring-fragrance.mints.ne.jp/aviutl/)
+[![検証済みのAviUtl2](https://img.shields.io/badge/AviUtl2-2.1.20-blue)](https://spring-fragrance.mints.ne.jp/aviutl/)
 [![🐠ピルリナでテスト](https://img.shields.io/badge/tested%20with-%F0%9F%90%A0%E3%83%94%E3%83%AB%E3%83%AA%E3%83%8A-blue)](https://github.com/osakanamaki/aviutl2-pyrrhulina)
 
 AviUtl2用の小規模なスクリプトを、まとめて管理するリポジトリです。
