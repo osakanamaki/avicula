@@ -7,7 +7,8 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "aviutl2-pyrrhulina",
+    # [mcp] は、AI に描画を確かめさせる MCP サーバー（.mcp.json）に使う。
+    "aviutl2-pyrrhulina[mcp]",
     "go-task-bin>=3.40",
     "pillow>=12.1",
     # 並列実行（task test の -n 4）に使う。

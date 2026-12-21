@@ -15,6 +15,9 @@ local/
 __pycache__/
 .aviutl2-pyrrhulina/
 
+# Claude Code の個人用の設定
+.claude/settings.local.json
+
 # OS / エディタ
 Thumbs.db
 desktop.ini
