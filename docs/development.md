@@ -34,7 +34,7 @@ AviUtl2 のスクリプトはビルド不要です。所定のフォルダに置
 
 4. `tests/test_<識別子>.py` にテストを書く。
 5. README の「スクリプト」の表に足す。
-6. `.mcp.json` に `--script` を足す（`avicula-<識別子>=${CLAUDE_PROJECT_DIR:-.}/script/<識別子>`）。
+6. `.mcp.json` に `--script` を足す（`avicula-<識別子>=${CLAUDE_PROJECT_DIR:-.}/script/<識別子>`）。足し忘れは `task test` が見つける。
 
 複数のスクリプトで処理を共有するときは、`script/<識別子>/shared/` に `.lua` を置き、
 各スクリプトの本文に写します（`shared/` は配布物に入りません）。
