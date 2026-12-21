@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "aviutl2-pyrrhulina": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project", "${CLAUDE_PROJECT_DIR:-.}",
+        "aviutl2-pyrrhulina-mcp",
+        "--script", "avicula-random_dice=${CLAUDE_PROJECT_DIR:-.}/script/random_dice",
+        "--script", "avicula-text_replace=${CLAUDE_PROJECT_DIR:-.}/script/text_replace",
+        "--script", "avicula-test=${CLAUDE_PROJECT_DIR:-.}/tests/scripts",
+        "--work-dir", "${CLAUDE_PROJECT_DIR:-.}/.aviutl2-pyrrhulina/mcp"
+      ]
+    }
+  }
+}

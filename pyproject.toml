@@ -7,7 +7,8 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "aviutl2-pyrrhulina",
+    # [mcp] は、AI に描画を確かめさせる MCP サーバー（.mcp.json）に使う。
+    "aviutl2-pyrrhulina[mcp]",
     "go-task-bin>=3.40",
     "pillow>=12.1",
     # 並列実行（task test の -n 4）に使う。
@@ -19,13 +20,13 @@ dev = [
 package = false
 
 [tool.uv.sources]
-aviutl2-pyrrhulina = { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.4.0/aviutl2_pyrrhulina-0.4.0-py3-none-any.whl" }
+aviutl2-pyrrhulina = { url = "https://github.com/osakanamaki/aviutl2-pyrrhulina/releases/download/v0.5.0/aviutl2_pyrrhulina-0.5.0-py3-none-any.whl" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = [
     # ピルリナの項目名の検査や読み込みの検査が省かれたら、気づけるよう失敗にする。
-    "error:効果 .* の項目名は確かめませんでした:UserWarning",
+    "error:効果 .* の項目名は、起動する前には確かめませんでした:UserWarning",
     "error:スクリプトの読み込みの検査を省きました:UserWarning",
 ]
 

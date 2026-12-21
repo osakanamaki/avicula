@@ -10,6 +10,8 @@ AviUtl2 のスクリプトはビルド不要です。所定のフォルダに置
 | `tests/` | [🐠ピルリナ](https://github.com/osakanamaki/aviutl2-pyrrhulina) で AviUtl2 を起動して確かめるテスト |
 | `tests/scripts/` | テスト専用のスクリプト（配布しない） |
 | `tools/` | 開発用の補助スクリプト |
+| `.mcp.json` | AI に描画を確かめさせる MCP サーバーの設定 |
+| `.claude/skills/` | MCP サーバーの使い方を AI に伝える skill（ピルリナが書き出す） |
 | `_site/` | 配布サイト（`task site` が作る。Git 管理外） |
 
 ## スクリプトの足し方
@@ -32,6 +34,7 @@ AviUtl2 のスクリプトはビルド不要です。所定のフォルダに置
 
 4. `tests/test_<識別子>.py` にテストを書く。
 5. README の「スクリプト」の表に足す。
+6. `.mcp.json` に `--script` を足す（`avicula-<識別子>=${CLAUDE_PROJECT_DIR:-.}/script/<識別子>`）。足し忘れは `task test` が見つける。
 
 複数のスクリプトで処理を共有するときは、`script/<識別子>/shared/` に `.lua` を置き、
 各スクリプトの本文に写します（`shared/` は配布物に入りません）。
@@ -83,7 +86,7 @@ uv run task check
 uv run task test
 ```
 
-`task test` は、pytest-xdist で 4 つ並列に実行します（AviUtl2 のウィンドウが同時に開きます）。
+`task test` は、pytest-xdist で 4 つ並列に実行します（AviUtl2 はウィンドウを隠して起動します）。
 
 配布物を入れた状態でも確かめるときは、配布サイトを作ってから、zip を指定します。
 
@@ -93,6 +96,27 @@ uv run task site
 
 ```powershell
 uv run pytest tests --package _site/<識別子>-v<版>.au2pkg.zip
+```
+
+## AI に描画を確かめさせる（MCP）
+
+Claude Code をこのフォルダで開くと、[ピルリナの MCP サーバー](https://github.com/osakanamaki/aviutl2-pyrrhulina/blob/main/docs/mcp.md) を使えます。
+AI が、スクリプトを検証用の AviUtl2 で描き、画像とログを見ながら直せます。普段使っている AviUtl2 には触れません。
+
+- 初めて開いたときは、Claude Code が `.mcp.json` のサーバーを使うかを確認するので、承認する。
+- サーバーは `uv sync` で入る版で動く。
+- 基準画像との比較は `task test` で行うので、MCP の基準画像（`--baselines`）は使わない。
+
+ピルリナを更新したら、skill を書き出し直します。
+
+```powershell
+uv run aviutl2-pyrrhulina-mcp --write-skill .claude/skills
+```
+
+AviUtl2 を更新したら、プレビューと出力が同じ画像になるかを確かめます。
+
+```powershell
+uv run aviutl2-pyrrhulina-mcp --self-check
 ```
 
 ## 公開
